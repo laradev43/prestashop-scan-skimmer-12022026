@@ -17,13 +17,13 @@ $subject = "[ALERTE] Malware PrestaShop détecté";
 |--------------------------------------------------------------------------
 | WHITELIST
 |--------------------------------------------------------------------------
-| - chemins exacts
-| - dossiers
+| - exact paths
+| - directories
 | - regex
 */
 
 /**
- * Le script s'auto exclut afin d'éviter les faux positifs, veillez donc à laisser __FILE__ pour cela.
+ * The script automatically excludes itself to avoid false positives, so make sure to keep __FILE__ here.
  */
 $whitelistFiles = [
 	__FILE__,
@@ -36,7 +36,7 @@ $whitelistRegex = [
 ];
 
 /************************************
- * SIGNATURES MALWARE
+ * MALWARE SIGNATURES
  ************************************/
 
 $patterns = [
@@ -45,16 +45,16 @@ $patterns = [
 ];
 
 /************************************
- * FONCTIONS
+ * FUNCTIONS
  ************************************/
 
 function isWhitelisted($path, $files, $dirs, $regexes) {
-	// Fichiers exacts
+	// Exact files
 	if (in_array($path, $files)) {
 		return true;
 	}
 
-	// Dossiers
+	// Directories
 	foreach ($dirs as $dir) {
 		if (strpos($path, $dir) === 0) {
 			return true;
@@ -74,7 +74,7 @@ function isWhitelisted($path, $files, $dirs, $regexes) {
 function scanFiles($dir, $patterns, $filesWL, $dirsWL, $regexWL) {
 
 	if (!is_dir($dir)) {
-		echo "Impossible de scanner votre installation Prestashop, merci de vérifier le paramètre 'scanDir'.";
+		echo "Unable to scan your PrestaShop installation, please check the 'scanDir' parameter.";
 		exit;
 	}
 
@@ -90,7 +90,7 @@ function scanFiles($dir, $patterns, $filesWL, $dirsWL, $regexWL) {
 
 		$path = $file->getPathname();
 
-		// whitelist
+		// Whitelist check
 		if (isWhitelisted($path, $filesWL, $dirsWL, $regexWL)) {
 			continue;
 		}
@@ -112,8 +112,8 @@ function scanFiles($dir, $patterns, $filesWL, $dirsWL, $regexWL) {
  * SCAN
  ************************************/
 
-$report = "Scan PrestaShop - " . date("Y-m-d H:i:s") . "\n";
-$report .= "Dossier : $scanDir\n";
+$report = "PrestaShop Scan - " . date("Y-m-d H:i:s") . "\n";
+$report .= "Directory: $scanDir\n";
 $report .= "---------------------------------\n\n";
 
 $infected = scanFiles(
@@ -126,19 +126,19 @@ $infected = scanFiles(
 
 if (!empty($infected)) {
 
-	$report .= "⚠️ FICHIERS INFECTÉS DÉTECTÉS\n\n";
+	$report .= "⚠️ INFECTED FILES DETECTED\n\n";
 
 	foreach ($infected as $file => $hits) {
-		$report .= "Fichier : $file\n";
-		$report .= "Signatures : " . implode(", ", $hits) . "\n\n";
+		$report .= "File: $file\n";
+		$report .= "Signatures: " . implode(", ", $hits) . "\n\n";
 	}
 
 	foreach ($emails as $email) {
 		mail($email, $subject, $report);
 	}
 
-	echo "ALERTE envoyée.\n";
+	echo "ALERT sent.\n";
 
 } else {
-	echo "Aucune infection détectée.\n";
+	echo "No infection detected.\n";
 }
